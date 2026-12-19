@@ -1,66 +1,88 @@
-# AutoRocket · AI WhatsApp Sales CRM (React + Tailwind CSS)
+# AutoRocket Voice AI: React + Tailwind
 
-This is the original single-file `Calling_Agent_Sales.html` app rebuilt as a **Vite + React 18 + Tailwind CSS 3** project.
-It works on phones, tablets and desktops.
+The AutoRocket AI calling and CRM dashboard, rebuilt as a React 18 app with Tailwind CSS 3 and Vite.
+Every screen from the HTML version is here as its own component, with the same sample data.
 
-## Chalane ka tarika (how to run)
+## Real calls and WhatsApp (Supabase + Ringg AI)
+
+The app can now place real AI calls and send auto-reply WhatsApp messages through Ringg AI, with data in Supabase.
+See **SETUP-SUPABASE-RINGG.md** for the steps. In short:
+
+- `supabase/migrations/` — tables plus row-level security
+- `supabase/functions/` — `ringg-call`, `ringg-whatsapp`, `ringg-sync`, `ringg-call-details`, `ringg-webhook`
+- `src/lib/supabase.js` and `src/pages/Ringg.jsx` — login and the "Real calls & WhatsApp" page
+- With no `.env`, the app stays in demo mode with sample data.
+
+## Run it
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production build → dist/
-npm run preview  # build ko locally dekhne ke liye
+npm run dev        # http://localhost:5173
+npm run build      # production build in dist/
+npm run preview    # serve the build locally
 ```
 
-## Setup in 3 steps
-
-1. **Database:** create a Supabase project and run `supabase/setup_all.sql` in the SQL Editor (details in `supabase/README.md`).
-2. **Keys:** put the Project URL and the **anon public** key in `.env.production` (and `.env` for local runs). Never use the service_role key here.
-3. **Deploy:** push to GitHub and import into Vercel (framework *Vite*, `vercel.json` included) — or run `npx vercel --prod` in this folder.
-   Then set Supabase → Authentication → URL Configuration → **Site URL** to the live address.
-
-Open the site → **Create an account** → confirm the email → **Set up your business**. The workspace starts empty — add products, contacts and team from the app.
+Node 18 or newer. The build in `dist/` is a static site: upload it to Vercel, Netlify, S3, or any web server.
 
 ## Folder structure
 
 ```
 src/
-  lib/core.js        business logic from the original: AI agent (intent, scoring, pre-sales),
-                     sequences, scheduler, automations, lead auto-assign, integrations, workspace setup
-  lib/store.js       hook that re-renders React whenever core calls render()
-  lib/cloud.js       Supabase sign-in, load, save (debounced), realtime
-  lib/actions.js     shared UI actions (navigation, chat send, drag & drop, theme…)
-  components/        UI primitives (Btn, Card, Pill, Seg, Tabs, Table…), charts, WhatsApp bubble,
-                     landing-page block renderer, journey tracker, kanban board
-  layout/Shell.jsx   sidebar, top bar (search, notifications, account), mobile tab bar
-  views/Auth.jsx     sign in, create account, forgot password, set up business
-  views/PublicPage.jsx public landing page (?p=slug) that sends leads to the Inbox
-  views/client/*     Dashboard, Inbox, Contacts, Contact 360, Leads, Follow-ups, Orders, Conversions,
-                     Scheduler, Automations, Campaigns & templates, Landing pages, Page editor,
-                     Social posts, AI Agent, Settings
-  modals/*           every form/dialog (contact, order, follow-up, template, schedule, sequence,
-                     campaign, workflow editor, lead-flow tester, integrations, sheet import, posts…)
+  main.jsx               entry: StoreProvider + App
+  App.jsx                hash router, page map, campaign dialer simulation
+  store.jsx              app state (immer), localStorage persistence, toasts, routing, audit()
+  index.css              Tailwind layers + small component classes (.btn, .card, .chip, .input …)
+  guide.css              styles for the Developer guide page
+  lib/
+    core.js              sample data (seed), constants, date and format helpers
+    logic.js             roles and permissions, navigation, lead scoring, knowledge-base search,
+                         follow-up rules, agent tools, AI prompts
+    agent.js             agentReply(): one turn of an AI agent with tools
+    claude.js            optional AI services (Claude, voice, mic, downloads)
+    files.js             CSV parsing, PDF/DOCX/XLSX text extraction, file downloads
+  components/
+    Layout.jsx           dark navy sidebar, top bar, role switcher, read-only lock
+    Auth.jsx             login, sign-up, organisation setup
+    TestConsole.jsx      live test call: typing or mic, spoken replies, latency, AI report
+    ScoreBars.jsx        call score bars
+    ui.jsx               Chip, Kpi, KpiGrid, Card, Bar, HBar, Tabs, Seg, DataTable (responsive), Icon, Logo
+  pages/                 one file per screen (28 pages)
+    Dashboard, Live, Analytics, Agents, KnowledgeBase, Voices, Campaigns, Queue, Inbound,
+    Dialer, Transfers, Contacts, Leads, FollowUps, Appointments, Calls, Executives, Team,
+    Workflows, Developers, Providers, CrmSync, WhatsApp, Billing, Usage, Settings, Admin, Guide
 ```
 
-Styling uses Tailwind utilities plus a few `@apply` component classes in `src/index.css`.
-Colours are CSS variables, so light and dark mode work everywhere (moon icon in the top bar).
+## How state works
 
-## Responsive behaviour
+- All data lives in one object (`st`) in `store.jsx`, saved to `localStorage` under `autorocket-react-v4`.
+- Change it with `up(draft => { ... })` (immer), for example `up(d => { d.leads[0].stage = 'Won' })`.
+- `useStore()` gives `{ st, up, get, eph, setE, toast, go, page }`. `eph` holds session-only things
+  (test-call context, live-call simulation, selected call).
+- "Reset data" in the top bar restores the sample data.
 
-- **Desktop (≥ 1281px):** sidebar + 3-column inbox (chats · conversation · customer profile)
-- **Tablet (861–1280px):** profile opens as a slide-over panel; boards scroll sideways
-- **Mobile (< 861px):** sidebar becomes a drawer, bottom tab bar, inbox opens one chat at a time,
-  tables turn into cards (Contacts, Follow-ups), dialogs open as bottom sheets
+## AI features
 
-## Differences from the original
+Test calls, test scenarios, AI call reports, WhatsApp AI replies, "Suggest what to say" and voice preview
+call `services.sample` / `services.tts` / `services.dict` from `src/lib/claude.js`.
 
-- **AI Calling** was switched off in the original (`CALLING_ON = false`), so it is off here too.
-- The **Super-admin console** could not be opened in the original (admin login was disabled), so it is not included.
-- The AI writing and image features relied on running inside Claude. Here they use the original's
-  **built-in rule-based writer**: Create page with AI, Rewrite block, Ask AI (simple requests), captions.
-  *Image Studio* is an image library where you upload pictures.
-- Knowledge-base upload reads text from **.txt / .csv / .md / .json / .xlsx** files.
-  For PDF and Word files the file is added with a note, because extracting their text needs a server.
-- **No real WhatsApp / Meta / payment connection yet.** Replies, follow-ups and campaigns are recorded in the app and the database,
-  but sending them on WhatsApp needs the WhatsApp Business API (for example through an Edge Function). Landing-page leads are real.
-- There is no sample data and no demo login: every workspace starts empty.
+- **Inside claude.ai** (as an artifact) these are provided by Claude automatically.
+- **In your own deployment** they are `null`, and the app shows a note instead. To make them work,
+  replace the functions in `claude.js` with calls to your backend, keeping the same shapes:
+  - `sample(prompt, { tools, onText })` → `{ text }` (LLM with tool calling; run tools by calling each tool's `execute`)
+  - `sample.json(prompt)` → parsed JSON
+  - `tts.speak(textOrLines, { voice, language, rate })`, `tts.stop()`
+  - `dict.start()`, `dict.stop()`, `onPartial`, `onFinal`, `onState`
+
+Keep provider API keys on the server only. Never put them in this front-end code.
+
+## What is simulated
+
+Real phone calls, recordings, CRM sync, payments and voice cloning need the backend described in the
+**Developer guide** page (Supabase schema, RLS, provider adapters, webhooks, workers). Until then
+these screens run on clearly labelled sample data or test mode.
+
+## Using Next.js instead
+
+Pages are plain components with no router dependency. To move to Next.js App Router, create one route
+per page that renders the component inside `Layout`, wrap the app in `StoreProvider` (mark it
+`'use client'`), and replace `go()` / hash links with `next/link`.

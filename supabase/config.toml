@@ -1,0 +1,19 @@
+# Only the settings AutoRocket needs. Run `supabase init` first if you want the full default file,
+# then copy the [functions.*] blocks below into it.
+
+[functions.ringg-webhook]
+# Ringg calls this URL directly and has no Supabase login, so JWT checks are off.
+# The function checks the X-Webhook-Secret header instead.
+verify_jwt = false
+
+[functions.ringg-call]
+verify_jwt = true
+
+[functions.ringg-whatsapp]
+verify_jwt = true
+
+[functions.ringg-sync]
+verify_jwt = true
+
+[functions.ringg-call-details]
+verify_jwt = true

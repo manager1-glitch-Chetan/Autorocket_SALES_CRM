@@ -1,239 +1,131 @@
-import React from 'react';
-import * as C from '../lib/core.js';
+/* Small reusable UI pieces built with Tailwind classes from index.css. */
 
-/* ---------- utils ---------- */
-export const cx = (...a) => a.filter(Boolean).join(' ');
-const go = (fn) => (e) => { e && e.stopPropagation && e.stopPropagation(); fn(e); };
-export { go };
+export const Chip = ({ tone = '', children, className = '' }) => (
+  <span className={`chip ${tone ? 'chip-' + tone : ''} ${className}`}>{children}</span>
+);
 
-/* ---------- Icon (same path set as the original) ---------- */
-export function Icon({ n, className = '', style }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
-      aria-hidden="true" className={className} style={style} dangerouslySetInnerHTML={{ __html: C.ico[n] || '' }} />
-  );
-}
-export function Logo({ className = 'w-9 h-9' }) {
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" className={cx('flex-none', className)}>
-      <rect width="64" height="64" rx="15" fill="#2563EB" />
-      <path d="M32 11 L40.5 31 H23.5 Z" fill="#fff" />
-      <path d="M23.5 31 H40.5 L39 44 H25 Z" fill="#9DB9F6" />
-      <path d="M23.6 34 L16 46 L25 42 Z M40.4 34 L48 46 L39 42 Z" fill="#9DB9F6" opacity=".85" />
-      <ellipse cx="32" cy="49.5" rx="4.6" ry="5.6" fill="#FFD166" />
-    </svg>
-  );
-}
-export function Wordmark({ light, className = 'text-[21px]' }) {
-  return (
-    <div className={cx('font-display font-extrabold tracking-[-.02em] leading-none', light ? 'text-white' : 'text-ink', className)}>
-      <span className={light ? 'text-[#8FB4FF]' : 'text-brand'}>Auto</span>Rocket<sup className="text-[9px] font-bold align-top ml-px relative top-px">™</sup>
-    </div>
-  );
-}
+export const Kpi = ({ label, value, primary }) => (
+  <div className={`kpi ${primary ? '!bg-brand !border-brand text-white' : ''}`}>
+    <span className={`block text-[13px] ${primary ? 'text-blue-100' : 'text-mut'}`}>{label}</span>
+    <b className="block text-[clamp(22px,2.4vw,30px)] font-extrabold leading-tight">{value}</b>
+  </div>
+);
 
-/* ---------- Buttons ---------- */
-export function Btn({ pri, soft, ghost, sm, danger, wa, icon, children, className, ...p }) {
-  return (
-    <button type="button" className={cx('btn', pri && 'btn-pri', soft && 'btn-soft', ghost && 'btn-ghost', sm && 'btn-sm', danger && 'btn-danger', wa && 'btn-wa', className)} {...p}>
-      {icon && <Icon n={icon} />}{children}
-    </button>
-  );
-}
-export function IconBtn({ icon, label, sm, className, children, ...p }) {
-  return (
-    <button type="button" aria-label={label} title={label} className={cx('icon-btn', sm && '!w-[30px] !h-[30px]', className)} {...p}>
-      {icon ? <Icon n={icon} /> : children}
-    </button>
-  );
-}
+export const KpiGrid = ({ items, cols = 'lg:grid-cols-6 sm:grid-cols-3', className = '' }) => (
+  <div className={`grid grid-cols-2 ${cols} gap-3 mb-4 ${className}`}>
+    {items.map(([l, v], i) => <Kpi key={l} label={l} value={v} primary={i === 0} />)}
+  </div>
+);
 
-/* ---------- Avatar ---------- */
-export function Av({ c, sm, lg, size, className }) {
-  const name = (c && c.name) || '?';
-  const s = size || (lg ? 64 : sm ? 30 : 38);
-  return (
-    <div aria-hidden="true" className={cx('rounded-full grid place-items-center font-bold flex-none text-white', className)}
-      style={{ width: s, height: s, fontSize: s * 0.36, background: C.avColor(name) }}>{C.initials(name)}</div>
-  );
-}
+export const Bar = ({ value = 0, max = 100, color, h = 'h-2' }) => (
+  <div className={`bar ${h}`}><i style={{ width: `${max ? Math.min(100, (value / max) * 100) : 0}%`, ...(color ? { background: color } : {}) }} /></div>
+);
 
-/* ---------- Pills & badges ---------- */
-const STAGE_CLS = { new: 'st-blue', interested: 'bg-cold-soft text-cold', qualified: 'st-violet', negotiation: 'st-amber', won: 'st-green', lost: '' };
-export function StagePill({ s }) {
-  return <span className={cx('pill', STAGE_CLS[s] && '!border-transparent', STAGE_CLS[s], s === 'lost' && 'text-muted')}>{C.stageName(s)}</span>;
-}
-const TEMP_CLS = { hot: 'bg-hot-soft text-hot', warm: 'bg-warm-soft text-warm', cold: 'bg-cold-soft text-cold' };
-export function TempPill({ c, mode }) {
-  return (
-    <span className={cx('inline-flex items-center gap-[5px] text-xs font-bold pl-[7px] pr-[9px] py-0.5 rounded-full whitespace-nowrap', TEMP_CLS[c.temp])}
-      title={c.tempMode === 'auto' ? 'Set by AI from the chat' : 'Set manually'}>
-      <i className="w-2 h-2 rounded-full bg-current" />{C.tempName(c.temp)}
-      {mode && <span className="text-[10px] font-bold opacity-75 ml-0.5">{c.tempMode === 'auto' ? 'AI' : 'MANUAL'}</span>}
-    </span>
-  );
-}
-export const TDot = ({ t, className }) => <span className={cx('w-[9px] h-[9px] rounded-full flex-none', className)} style={{ background: `var(--${t})` }} title={C.tempName(t)} />;
-const ST_MAP = {
-  scheduled: 'st-blue', active: 'st-blue', todo: 'st-amber', queued: 'st-violet', sending: 'st-violet', running: 'st-violet', review: 'st-violet',
-  sent: 'st-green', delivered: 'st-green', read: 'st-green', done: 'st-green', approved: 'st-green', completed: 'st-green', success: 'st-green', live: 'st-green', published: 'st-green',
-  failed: 'st-red', rejected: 'st-red', error: 'st-red', overdue: 'st-red', cancelled: 'st-grey', paused: 'st-grey', draft: 'st-grey', skipped: 'st-grey', calling: 'st-hot',
-};
-export function St({ s, children, className }) { return <span className={cx('st', ST_MAP[s] || 'st-grey', className)}>{children || s}</span>; }
-export function SrcBadge({ s, sm }) {
-  const m = C.SRCM[s] || ['🔗', '#64748B'];
-  return (
-    <span title={`Lead source: ${s || 'Unknown'}`} className={cx('inline-flex items-center gap-1 font-semibold rounded-full whitespace-nowrap flex-none text-ink2', sm ? 'text-[10.5px] leading-4 px-1.5' : 'text-[11.5px] leading-[18px] px-2')}
-      style={{ background: `color-mix(in srgb, ${m[1]} 14%, transparent)`, border: `1px solid color-mix(in srgb, ${m[1]} 30%, transparent)` }}>
-      {m[0]} {s || 'Unknown'}
-    </span>
-  );
-}
-export function OriginPill({ o, sm }) {
-  const g = C.orderOrigin(o);
-  const cls = g.ai ? 'bg-violet-soft text-violet' : 'bg-warm-soft text-warm';
-  if (sm) return <span title={g.how} className={cx('inline-flex items-center gap-1 text-[11px] font-bold px-[7px] py-px rounded-full whitespace-nowrap', cls)}>{g.ai ? '🤖 AI' : '👤 ' + g.who.split(' ')[0]}</span>;
-  return (<><span className={cx('inline-flex items-center gap-1 text-xs font-bold px-[9px] py-0.5 rounded-full whitespace-nowrap', cls)}>{g.ai ? '🤖 AI' : '👤 ' + g.who}</span><div className="text-xs text-muted mt-[3px]">{g.how}</div></>);
-}
-export function PrioPill({ p }) {
-  return <span className="inline-flex items-center gap-1.5 text-[13px]"><i className="w-2 h-2 rounded-full" style={{ background: C.PRIO[p] || 'var(--muted)' }} />{p || '—'}</span>;
-}
-export function PlatBadge({ k, lg }) {
-  const p = C.PLAT[k] || C.CHN[k] || ['', '?', '#64748B'];
-  return <span className={cx('inline-grid place-items-center text-white font-extrabold flex-none', lg ? 'w-9 h-9 rounded-[10px] text-[13px]' : 'w-[22px] h-[22px] rounded-md text-[10.5px]')} style={{ background: p[2] }} title={p[0]}>{p[1]}</span>;
-}
+export const HBar = ({ label, value, max, right, color }) => (
+  <div className="grid grid-cols-[minmax(0,150px)_minmax(0,1fr)_auto] gap-2.5 items-center mb-2.5 text-sm">
+    <span className="truncate">{label}</span><Bar value={value} max={max} color={color} /><b className="text-right min-w-[36px]">{right ?? value}</b>
+  </div>
+);
 
-/* ---------- Score bar ---------- */
-export function Score({ v, color = 'var(--brand)', className }) {
-  return (
-    <div className={cx('flex items-center gap-2 min-w-[110px]', className)}>
-      <div className="flex-1 h-1.5 rounded-md bg-surface2 border border-line overflow-hidden"><i className="block h-full" style={{ width: `${Math.max(0, Math.min(100, v))}%`, background: color }} /></div>
-      <b className="text-[13px]">{v}</b>
-    </div>
-  );
-}
+export const Card = ({ title, right, children, className = '' }) => (
+  <div className={`card ${className}`}>
+    {(title || right) && <div className="row mb-3"><h2 className="text-[19px] grow">{title}</h2>{right}</div>}
+    {children}
+  </div>
+);
 
-/* ---------- Form controls ---------- */
-export function Toggle({ checked, onChange, label, id, flame }) {
-  return (
-    <label className="relative inline-block w-[38px] h-[22px] flex-none cursor-pointer" title={label}>
-      <input id={id} type="checkbox" className="peer sr-only" checked={!!checked} onChange={(e) => onChange && onChange(e.target.checked)} aria-label={label} />
-      <span className={'absolute inset-0 rounded-full bg-line transition ' + (flame ? 'peer-checked:bg-flame' : 'peer-checked:bg-brand') + ' peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-brand'} />
-      <span className="absolute w-4 h-4 left-[3px] top-[3px] rounded-full bg-white transition peer-checked:translate-x-4" />
-    </label>
-  );
-}
-export function Seg({ value, options, onChange, className, label }) {
-  return (
-    <div className={cx('seg max-w-full overflow-x-auto no-scrollbar', className)} role="group" aria-label={label}>
-      {options.map(([v, l, extra]) => (
-        <button key={String(v)} type="button" className={cx(String(value) === String(v) && 'on', extra)} onClick={() => onChange(v)}>{l}</button>
-      ))}
-    </div>
-  );
-}
-export function Tabs({ value, tabs, onChange }) {
-  return (
-    <div className="tabs no-scrollbar" role="tablist">
-      {tabs.map(([k, l, n]) => (
-        <button key={k} type="button" role="tab" aria-selected={value === k} className={cx(value === k && 'on')} onClick={() => onChange(k)}>
-          {l}{n !== undefined && n !== null && <span className="text-[11px] bg-surface2 border border-line rounded-full px-[7px] ml-[5px] text-muted">{n}</span>}
-        </button>
-      ))}
-    </div>
-  );
-}
-export function Field({ label, htmlFor, children, hint, className }) {
-  return (
-    <div className={className}>
-      {label && <label className="lbl" htmlFor={htmlFor}>{label}</label>}
-      {children}
-      {hint && <div className="hint">{hint}</div>}
-    </div>
-  );
-}
-export function Select({ value, onChange, options, className, ...p }) {
-  return (
-    <select className={cx('input', className)} value={value} onChange={(e) => onChange(e.target.value)} {...p}>
-      {options.map((o) => (Array.isArray(o) ? <option key={o[0]} value={o[0]}>{o[1]}</option> : <option key={o} value={o}>{o}</option>))}
-    </select>
-  );
-}
-export function SearchInput({ value, onChange, placeholder, className, inputRef, ...p }) {
-  return (
-    <div className={cx('relative', className)}>
-      <Icon n="search" className="absolute left-2.5 top-[9px] w-4 h-4 text-muted pointer-events-none" />
-      <input ref={inputRef} className="input !pl-[34px]" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} {...p} />
-    </div>
-  );
-}
+export const Empty = ({ children }) => <p className="p-6 text-center text-mut border border-dashed border-line rounded-xl">{children}</p>;
 
-/* ---------- Layout blocks ---------- */
-export function Card({ title, right, children, className, bodyClass, ...p }) {
+export const Tabs = ({ tabs, value, onChange, className = '' }) => (
+  <div role="tablist" className={`flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:none] ${className}`}>
+    {tabs.map(([k, l]) => (
+      <button key={k} type="button" role="tab" aria-selected={value === k} data-ro-ok
+        onClick={() => onChange(k)}
+        className={`shrink-0 px-3 py-2.5 min-h-[44px] font-semibold border-b-[3px] ${value === k ? 'text-brand-text border-brand' : 'text-mut border-transparent'}`}>{l}</button>
+    ))}
+  </div>
+);
+
+export const Seg = ({ options, value, onChange }) => (
+  <div className="seg">
+    {options.map((o) => <button key={o} type="button" data-ro-ok aria-pressed={value === o} onClick={() => onChange(o)}>{o}</button>)}
+  </div>
+);
+
+/**
+ * Responsive table: a normal table from md up, stacked label/value cards on phones.
+ * cols: [{ label, render(row), className }]
+ */
+export function DataTable({ cols, rows, rowKey = (r) => r.id, onRow, selected, empty = 'Nothing to show.' }) {
+  if (!rows.length) return <Empty>{empty}</Empty>;
   return (
-    <div className={cx('card', className)} {...p}>
-      {(title || right) && <div className="card-head">{title && <h3>{title}</h3>}{right && <div className="ml-auto flex items-center gap-2 flex-wrap">{right}</div>}</div>}
-      <div className={bodyClass}>{children}</div>
-    </div>
-  );
-}
-export function Empty({ children, className }) { return <div className={cx('empty', className)}>{children}</div>; }
-export function Table({ head, children, className, wrapClass, foot }) {
-  return (
-    <div className={cx('tbl-wrap', wrapClass)}>
-      <table className={cx('tbl', className)}>
-        {head && <thead><tr>{head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>}
-        <tbody>{children}</tbody>
-        {foot}
-      </table>
-    </div>
-  );
-}
-export function Kpi({ l, v, sub, ic, col, tone }) {
-  return (
-    <div className="bg-surface border border-line rounded-xl p-3.5 shadow-card min-w-0">
-      <div className="flex gap-2 items-center">
-        <span className="w-7 h-7 rounded-lg grid place-items-center text-sm font-extrabold flex-none" style={{ color: col, background: `color-mix(in srgb, ${col} 12%, transparent)` }}>{ic}</span>
-        <span className="text-[12.5px] text-muted font-semibold leading-tight">{l}</span>
+    <>
+      <div className="hidden md:block overflow-x-auto">
+        <table className="tbl">
+          <thead><tr>{cols.map((c, i) => <th key={i}>{c.label}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={rowKey(r)} onClick={onRow ? () => onRow(r) : undefined}
+                className={`${onRow ? 'cursor-pointer hover:bg-soft' : ''} ${selected === rowKey(r) ? '!bg-brand-soft' : ''}`}>
+                {cols.map((c, i) => <td key={i} className={c.className || ''}>{c.render(r)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-      <div className="font-display text-[21px] md:text-2xl font-bold mt-2 tracking-[-.02em] whitespace-nowrap overflow-hidden text-ellipsis">{v}</div>
-      <div className={cx('text-xs', tone === 'warn' ? 'text-warm font-semibold' : tone === 'bad' ? 'text-danger font-semibold' : 'text-muted')}>{sub}</div>
-    </div>
+      <div className="md:hidden divide-y divide-line">
+        {rows.map((r) => (
+          <div key={rowKey(r)} onClick={onRow ? () => onRow(r) : undefined}
+            className={`py-3 grid gap-1 ${selected === rowKey(r) ? 'bg-brand-soft -mx-2 px-2 rounded-lg' : ''}`}>
+            {cols.map((c, i) => (
+              <div key={i} className="grid grid-cols-[7em_minmax(0,1fr)] gap-2 text-[13px]">
+                <span className="text-mut text-xs">{c.label}</span><div>{c.render(r)}</div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
-export function Stat({ l, v, sub }) {
-  return (
-    <div className="bg-surface border border-line rounded-xl2 p-4 shadow-card min-w-0">
-      <div className="text-[13px] text-muted">{l}</div>
-      <div className="font-display text-[22px] font-semibold leading-tight mt-1">{v}</div>
-      {sub && <div className="text-xs text-muted mt-0.5">{sub}</div>}
-    </div>
-  );
-}
-export function Who({ c, sub, sm = true, children }) {
-  return (
-    <div className="flex items-center gap-2.5 min-w-0">
-      <Av c={c} sm={sm} />
-      <div className="min-w-0"><b className="block font-semibold text-sm truncate">{c.name}</b>{sub && <div className="text-xs text-muted truncate">{sub}</div>}{children}</div>
-    </div>
-  );
-}
-export function Html({ h, className, as: T = 'span' }) { return <T className={className} dangerouslySetInnerHTML={{ __html: h }} />; }
-export function DemoNote({ children }) { return <div className="bg-warm-soft text-ink2 border border-warm/25 rounded-[10px] px-3 py-2 text-[13px] mb-3.5">{children}</div>; }
-export function Spinner({ sm }) { return <span className={cx('inline-block rounded-full border-brand-soft border-t-brand animate-spin', sm ? 'w-3.5 h-3.5 border-2' : 'w-[38px] h-[38px] border-4')} />; }
 
-/* ---------- Timeline ---------- */
-export function Timeline({ items, empty = 'No events yet.' }) {
-  if (!items.length) return <div className="text-muted text-[13px]">{empty}</div>;
-  return (
-    <div className="relative pl-[18px]">
-      <span className="absolute left-[5px] top-1 bottom-1 w-0.5 bg-line" />
-      {items.map((e, i) => (
-        <div key={i} className="relative text-[13px] mb-2.5">
-          <span className="absolute -left-[17px] top-[5px] w-2.5 h-2.5 rounded-full bg-surface border-2" style={{ borderColor: e.w ? 'var(--hot)' : 'var(--brand)' }} />
-          {e.x}<small className="block text-muted text-xs">{e.t}</small>
-        </div>
-      ))}
+export const Li = ({ items }) => (items && items.length
+  ? <ul className="list-disc pl-5 m-0">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>
+  : <span className="small">None</span>);
+
+const ICONS = {
+  dash: 'M3 3h6v8H3zM11 3h6v5h-6zM11 10h6v7h-6zM3 13h6v4H3z', bot: 'M6 6h8a3 3 0 013 3v4a3 3 0 01-3 3H6a3 3 0 01-3-3V9a3 3 0 013-3zM10 3v3M7.5 11h.01M12.5 11h.01',
+  out: 'M4 16 16 4M8 4h8v8', inb: 'M16 4 4 16M12 16H4V8', rec: 'M10 3v14M6 6v8M14 6v8M2 9v2M18 9v2', lead: 'M10 3l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 8.2l5-.7z',
+  cb: 'M10 4a6 6 0 106 6M10 7v3l2 2M14 2v4h4', cal: 'M3 5h14v12H3zM3 9h14M7 3v4M13 3v4', ppl: 'M7 9a3 3 0 100-6 3 3 0 000 6zM2 17c0-3 2.2-5 5-5s5 2 5 5M14 9a2.5 2.5 0 100-5M15 12c1.8.4 3 2 3 5',
+  dial: 'M5 4h2l1.5 4-2 1.5a9 9 0 004 4L12 11.5l4 1.5v2a2 2 0 01-2 2A12 12 0 013 6a2 2 0 012-2z', team: 'M4 17V9M10 17V4M16 17v-6', wa: 'M10 3a7 7 0 00-6 10.5L3 17l3.6-1A7 7 0 1010 3z',
+  voice: 'M8 3h4v8H8zM5 9a5 5 0 0010 0M10 14v3', crm: 'M4 7a6 6 0 0110-3l2 2M16 13a6 6 0 01-10 3l-2-2M16 3v3h-3M4 17v-3h3', code: 'M7 6l-4 4 4 4M13 6l4 4-4 4',
+  live: 'M2 10h3l2-5 4 10 2-5h5', chart: 'M3 17V3M3 17h14M7 13V9M11 13V6M15 13v-3', book: 'M4 4h9a3 3 0 013 3v10H7a3 3 0 01-3-3zM4 14a3 3 0 013-3h9', q: 'M4 5h12M4 10h12M4 15h7',
+  xfer: 'M4 7h10l-3-3M16 13H6l3 3', exec: 'M10 9a3 3 0 100-6 3 3 0 000 6zM4 17c0-3.3 2.7-5 6-5s6 1.7 6 5', flow: 'M4 3h5v4H4zM11 13h5v4h-5zM6.5 7v3h7v3', key: 'M12 8a4 4 0 11-1.2-2.8L17 11v3h-3v-2h-2',
+  plug: 'M7 3v4M13 3v4M5 7h10v3a5 5 0 01-10 0zM10 15v3', bill: 'M5 3h10v14l-2-1-3 1-3-1-2 1zM8 7h4M8 10h4',
+  gear: 'M10 7a3 3 0 100 6 3 3 0 000-6zM10 2v2M10 16v2M2 10h2M16 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4', shield: 'M10 2l6 3v5c0 4-3 6.5-6 8-3-1.5-6-4-6-8V5z',
+};
+export const Icon = ({ name, size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true" className="shrink-0">
+    <path d={ICONS[name]} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+export const Logo = ({ dark = true }) => (
+  <a href="#dashboard" className="flex items-center gap-2.5 no-underline" aria-label="AutoRocket home">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" className="shrink-0">
+      <circle cx="20" cy="20" r="20" fill="#2563eb" />
+      <g transform="rotate(40 20 20)">
+        <path d="M20 6.5c4.2 3 6.3 8 6.3 13.2V26h-12.6v-6.3C13.7 14.5 15.8 9.5 20 6.5z" fill="#fff" />
+        <circle cx="20" cy="16.5" r="2.7" fill="#2563eb" />
+        <path d="M13.7 21.5 9.8 27h3.9zM26.3 21.5l3.9 5.5h-3.9z" fill="#fff" />
+        <path d="M16.8 27.2h6.4L20 34z" fill="#ffd166" />
+      </g>
+    </svg>
+    <div>
+      <b className={`block text-[22px] font-extrabold leading-none tracking-tight ${dark ? 'text-[#6d9bff]' : 'text-brand'}`}>AutoRocket<sup className={`text-[10px] font-semibold ${dark ? 'text-[#c9d5f2]' : 'text-ink'}`}>™</sup></b>
+      <span className={`text-xs ${dark ? 'text-[#8ea0c9]' : 'text-mut'}`}>Growth on Autopilot</span>
     </div>
-  );
-}
+  </a>
+);
+
+export const sentTone = (s) => (s === 'Positive' ? 'ok' : s === 'Negative' ? 'bad' : '');

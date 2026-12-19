@@ -1,0 +1,44 @@
+/* Styles for the Developer guide page (static content). */
+.guide-root{--ln:#e2e7f0;--soft:#eef2f8;--mut:#5b6476;--em:#2563eb;--emd:#1d4fd8;--pk:#eaf1ff;--ink:#0f172a;--bg:#fff;--brt:#1d4fd8}
+.guide-root h2{font-size:clamp(22px,3vw,30px);margin-bottom:12px}.guide-root h3{font-size:17px}
+.guide-root p,.guide-root li{max-width:72ch}.guide-root ul{padding-left:20px;list-style:disc}
+.guide-root table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+.guide-root th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--ln)}
+.guide-root td{padding:10px;border-bottom:1px solid var(--ln);vertical-align:top}
+.guide-root code{font-size:13px;background:var(--soft);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.guide-root pre code{background:none;padding:0}
+.guide-root .scroll,.guide-root pre{overflow-x:auto}
+.guide-root .chip.ok{background:#ecfdf5;color:#047857}.guide-root .chip.warn{background:#fffbeb;color:#b45309}.guide-root .chip.bad{background:#fef2f2;color:#b91c1c}
+.guide-root .lead{border-radius:14px}.guide-root .arch,.guide-root .arch2,.guide-root .flow,.guide-root .codeb,.guide-root .ph,.guide-root .roles div{border-radius:12px;overflow:hidden}
+.guide-root .toc a{border-radius:99px;background:#fff}
+.guide-root .guide{max-width:1040px}
+.guide-root .toc{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:22px}
+.guide-root .toc a{flex:none;border:1px solid var(--ln);padding:8px 12px;color:inherit;text-decoration:none;font-weight:700;font-size:14px}
+.guide-root .gsec{padding:30px 0;border-top:1px solid var(--ln)}
+.guide-root .gsec h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+.guide-root .gsec p,.guide-root .gsec li{max-width:70ch}
+.guide-root .lead{font-size:19px;background:var(--em);color:#fff;padding:22px;margin:0}
+.guide-root .arch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--ln);margin:18px 0}
+.guide-root .arch div{padding:14px;border-right:1px solid var(--ln);position:relative}.guide-root .arch div:last-child{border-right:0}
+.guide-root .arch b{display:block}.guide-root .arch span{font-size:13px;color:var(--mut)}
+.guide-root .arch div:nth-child(3){background:var(--em);color:#fff}.guide-root .arch div:nth-child(3) span{color:#fff}
+.guide-root .arch2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--ln);border-top:0;margin-top:-18px;margin-bottom:18px}
+.guide-root .arch2 div{padding:14px;border-right:1px solid var(--ln);background:var(--pk)}.guide-root .arch2 div:last-child{border-right:0}
+.guide-root .arch2 b{display:block}.guide-root .arch2 span{font-size:13px}
+@media(max-width:760px){.guide-root .arch,.guide-root .arch2{grid-template-columns:minmax(0,1fr)}.guide-root .arch div,.guide-root .arch2 div{border-right:0;border-bottom:1px solid var(--ln)}.guide-root .arch2{margin-top:0}}
+.guide-root .stackt td:first-child{font-weight:700;width:30%}
+.guide-root .codeb{border:1px solid var(--ln);margin:14px 0}
+.guide-root .codeb .ch{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 4px 12px;border-bottom:1px solid var(--ln);font-size:13px;font-weight:700;background:var(--soft)}
+.guide-root .codeb .ch button{min-height:36px;padding:4px 12px;font-size:13px}
+.guide-root .codeb pre{margin:0;padding:14px;font-size:13px;line-height:1.5;background:var(--bg);max-height:440px}
+.guide-root .flow{display:grid;gap:0;border:1px solid var(--ln);counter-reset:f}
+.guide-root .flow div{display:grid;grid-template-columns:48px minmax(0,1fr);border-bottom:1px solid var(--ln)}.guide-root .flow div:last-child{border-bottom:0}
+.guide-root .flow div::before{counter-increment:f;content:counter(f);background:var(--ink);color:var(--bg);font-weight:800;display:grid;place-items:center;font-size:18px}
+.guide-root .flow p{margin:0;padding:12px 14px}
+.guide-root .phases{display:grid;gap:8px}
+.guide-root .ph{display:grid;grid-template-columns:minmax(110px,150px) minmax(0,1fr);border:1px solid var(--ln)}
+.guide-root .ph b{padding:12px;background:var(--ink);color:var(--bg)}.guide-root .ph:first-child b{background:var(--em);color:#fff}
+.guide-root .ph span{padding:12px}
+@media(max-width:560px){.guide-root .ph{grid-template-columns:minmax(0,1fr)}}
+.guide-root .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.guide-root .roles div{border:1px solid var(--ln);padding:14px}.guide-root .roles p{margin:6px 0 0;font-size:15px;color:var(--mut)}
